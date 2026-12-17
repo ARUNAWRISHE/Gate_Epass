@@ -27,45 +27,6 @@ function App() {
     }
   }, []);
 
-  // 🔒 Advanced Inspect Element Blocking
-  useEffect(() => {
-    const disableInspect = (e) => e.preventDefault();
-
-    // 🔹 Disable Right Click
-    document.addEventListener("contextmenu", disableInspect);
-
-    // 🔹 Disable F12, Ctrl+Shift+I, Ctrl+U, Ctrl+S
-    document.addEventListener("keydown", (e) => {
-      if (
-        e.key === "F12" ||
-        (e.ctrlKey && e.shiftKey && e.key === "I") ||
-        (e.ctrlKey && e.key === "U") ||
-        (e.ctrlKey && e.key === "S") ||
-        (e.ctrlKey && e.key === "J") ||
-        (e.ctrlKey && e.key === "H") ||
-        (e.ctrlKey && e.key === "C")
-      ) {
-        e.preventDefault();
-      }
-    });
-
-    // 🔹 Detect DevTools and Block Access
-    const checkDevTools = setInterval(() => {
-      const before = new Date().getTime();
-      debugger;
-      const after = new Date().getTime();
-      if (after - before > 100) {
-        alert("DevTools Detected! Access Blocked.");
-        window.close();
-      }
-    }, 1000);
-
-    return () => {
-      document.removeEventListener("contextmenu", disableInspect);
-      clearInterval(checkDevTools);
-    };
-  }, []);
-
   // We need to use location/navigation hooks which must be inside Router
   // Create an inner component to render routes and the logout button
   function AppRoutes() {
@@ -80,7 +41,7 @@ function App() {
         <Route path="/home" element={<ProtectedRoute element={<StaffHome user={user} />} user={user} />} />
         <Route path="/all-requests" element={<ProtectedRoute element={<AllRequests user={user} />} user={user} allowedRoles={["ao"]} />} />
         <Route path="/admin/*" element={<ProtectedRoute element={<AdminPage />} user={user} allowedRoles={["admin"]} />} />
-        <Route path="/hod-home" element={<ProtectedRoute element={<HodHome />} user={user} allowedRoles={["hod"]} />} />
+        <Route path="/hod-home" element={<ProtectedRoute element={<HodHome user={user} />} user={user} allowedRoles={["hod"]} />} />
         <Route path="/security" element={<ProtectedRoute element={<Security />} user={user} allowedRoles={["security"]} />} />
         <Route path="/principal-home" element={<ProtectedRoute element={<PrincipalRequests />} user={user} allowedRoles={["principal", "director"]} />} />
       </Routes>

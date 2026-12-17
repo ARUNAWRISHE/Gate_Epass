@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import axios from "axios";
-import { API_BASE_URL } from "../api";
+import API, { API_BASE_URL } from "../api";
 import { CSVLink } from "react-csv";
 import Modal from "react-bootstrap/Modal";
 import Button from "react-bootstrap/Button";
@@ -42,7 +41,7 @@ const [selectedRequestId] = useState(null);
         status = "Accepted";
       }
   
-      const response = await axios.get(`${API_BASE_URL}/all-requests`, {
+      const response = await API.get("/all-requests", {
         params: { status },
       });
   
@@ -116,7 +115,7 @@ const [selectedRequestId] = useState(null);
             },
         });
 
-        const response = await axios.put(`${API_BASE_URL}/requests/${id}`, { status });
+        const response = await API.put(`/requests/${id}`, { status });
 
         if (response.status === 200) {
             Swal.fire({
@@ -145,7 +144,7 @@ const submitRemarks = async (id) => {
     }
 
     try {
-        const response = await axios.put(`${API_BASE_URL}/requests/${id}/remarks`, { remarks: comment });
+        const response = await API.put(`/requests/${id}/remarks`, { remarks: comment });
 
         if (response.status === 200) {
             alert("Remarks submitted successfully!");
@@ -167,9 +166,8 @@ const submitRemarks = async (id) => {
     }
   
     try {
-      const response = await axios.put(`${API_BASE_URL}/requests/${selectedRequestId}`, {
-        status: "Give Remarks",
-        comment: comment,
+      const response = await API.put(`/requests/${selectedRequestId}/remarks`, {
+        remarks: comment,
       });
   
       if (response.status === 200) {
@@ -193,7 +191,7 @@ const submitRemarks = async (id) => {
 
   const fetchDepartments = async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/api/departments`);
+      const response = await API.get("/api/departments");
       setDepartments(response.data);
     } catch (err) {
       console.error("Failed to fetch departments:", err);

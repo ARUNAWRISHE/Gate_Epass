@@ -7,9 +7,15 @@ import AddIcon from "@mui/icons-material/Add";
 import { CSVLink } from "react-csv";
 import "./PrincipalRequests.css";
 
-function HodHome() {
+function HodHome({ user: userProp }) {
   const location = useLocation();
-  const user = location.state?.user || {};
+  let storedUser = {};
+  try {
+    storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  } catch {
+    storedUser = {};
+  }
+  const user = location.state?.user || userProp || storedUser;
   const [requests, setRequests] = useState([]);
   const [showPopup, setShowPopup] = useState(false);
   const [loading, setLoading] = useState(true);

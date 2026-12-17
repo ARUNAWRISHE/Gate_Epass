@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
-import { API_BASE_URL } from "../api";
+import API from "../api";
 
 const ShowRequestsPage = () => {
   const [requests, setRequests] = useState([]);
@@ -11,11 +10,11 @@ const ShowRequestsPage = () => {
 
   const fetchRequests = async () => {
     try {
-      const response = await axios.get(
-        `${API_BASE_URL}/api/requests?page=${page}&per_page=${perPage}&filter=${filter}`
-      );
-      setRequests(response.data.data);
-      setTotalRequests(response.data.total);
+      const response = await API.get("/all-requests", {
+        params: { search: filter },
+      });
+      setRequests(response.data.requests || []);
+      setTotalRequests(response.data.total || 0);
     } catch (error) {
       console.error("Error fetching requests:", error);
     }

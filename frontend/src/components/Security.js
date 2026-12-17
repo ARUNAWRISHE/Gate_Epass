@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import axios from 'axios';
-import { API_BASE_URL } from '../api';
+import API from '../api';
 import jsQR from 'jsqr';
 import Swal from 'sweetalert2';
 import { Link } from 'react-router-dom';
@@ -100,7 +99,7 @@ const QRScanner = () => {
         });
     
         try {
-            const response = await axios.post(`${API_BASE_URL}/verify-otp`, { otp });
+            const response = await API.post('/verify-otp', { otp });
     
             Swal.close(); // Close loading alert
     
@@ -120,18 +119,25 @@ const QRScanner = () => {
     
                 // Convert stored time_in and current time into Date objects for comparison
                 const parseTime = (timeStr) => {
-                    const [time, period] = timeStr.split(" ");
-                    const [hour, minute] = time.split(":").map(Number);
-                    let hours = period === "PM" && hour !== 12 ? hour + 12 : hour;
-                    hours = period === "AM" && hour === 12 ? 0 : hours;
-                    return new Date().setHours(hours, minute, 0, 0);
+                    if (!timeStr) return null;
+                    const trimmed = String(timeStr).trim();
+                    const parts = trimmed.split(" ");
+                    const [hourRaw, minuteRaw] = parts[0].split(":").map(Number);
+                    if (Number.isNaN(hourRaw) || Number.isNaN(minuteRaw)) return null;
+                    let hours = hourRaw;
+                    if (parts[1]) {
+                        const period = parts[1].toUpperCase();
+                        hours = period === "PM" && hourRaw !== 12 ? hourRaw + 12 : hourRaw;
+                        hours = period === "AM" && hourRaw === 12 ? 0 : hours;
+                    }
+                    return new Date().setHours(hours, minuteRaw, 0, 0);
                 };
     
                 const storedTimeValue = parseTime(time_in);
                 const currentTimeValue = parseTime(formattedCurrentTime);
     
                 // Compare scanned time with database `time_in`
-                if (currentTimeValue < storedTimeValue) {
+                if (storedTimeValue !== null && currentTimeValue !== null && currentTimeValue < storedTimeValue) {
                     Swal.fire({
                         title: "Too Early!",
                         text: `You are early. Please wait until ${time_in} to check in.`,
@@ -169,7 +175,7 @@ const QRScanner = () => {
                     });
     
                     if (isConfirmed) {
-                        await axios.post(`${API_BASE_URL}/update-time`, { otp, action: 'arrived' });
+                        await API.post('/update-time', { otp, action: 'arrived' });
                         Swal.fire('Success!', 'In-time updated successfully!', 'success');
                     }
                 }
@@ -193,7 +199,7 @@ const QRScanner = () => {
                                 Swal.showLoading();
                             },
                         });
-                        await axios.post(`${API_BASE_URL}/update-time`, { otp, action: 'left' });
+                        await API.post('/update-time', { otp, action: 'left' });
                         Swal.close();
                         Swal.fire('Success!', 'Out-time updated successfully!', 'success');
                     }
@@ -208,7 +214,7 @@ const QRScanner = () => {
     const fetchActiveRequests = async () => {
         setLoading(true);
         try {
-            const response = await axios.get(`${API_BASE_URL}/active-requests`);
+            const response = await API.get('/active-requests');
             setActiveRequests(response.data);
         } catch (error) {
             console.error("Error fetching active requests:", error);

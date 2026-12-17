@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import axios from "axios";
-import { API_BASE_URL } from "../api";
+import API, { API_BASE_URL } from "../api";
 import { CSVLink } from "react-csv";
 import Modal from "react-bootstrap/Modal";
 import Button from "react-bootstrap/Button";
@@ -37,7 +36,7 @@ function PrincipalRequests() {
         status = "Principal Approved";
       }
 
-      const response = await axios.get(`${API_BASE_URL}/all-requests`, {
+      const response = await API.get("/all-requests", {
         params: { status },
       });
 
@@ -112,7 +111,7 @@ function PrincipalRequests() {
         },
       });
 
-      const response = await axios.put(`${API_BASE_URL}/principal-requests/${id}`, { status });
+      const response = await API.put(`/principal-requests/${id}`, { status });
 
       if (response.status === 200) {
         Swal.fire({
@@ -140,7 +139,7 @@ function PrincipalRequests() {
     }
 
     try {
-      const response = await axios.put(`${API_BASE_URL}/principal-requests/${selectedRequestId}`, {
+      const response = await API.put(`/principal-requests/${selectedRequestId}`, {
         status: "Remarks by Principal",
         remarks: comment,
       });
@@ -173,7 +172,7 @@ function PrincipalRequests() {
 
   const fetchDepartments = async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/api/departments`);
+      const response = await API.get("/api/departments");
       setDepartments(response.data);
     } catch (err) {
       console.error("Failed to fetch departments:", err);

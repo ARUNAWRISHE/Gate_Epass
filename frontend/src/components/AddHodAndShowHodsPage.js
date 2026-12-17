@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
-import { API_BASE_URL } from "../api";
+import API from "../api";
 import { Modal, Button, Form, Table } from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { FaEye, FaEyeSlash, FaSearch, FaEdit, FaTrash } from "react-icons/fa";
@@ -8,6 +7,7 @@ import { FaEye, FaEyeSlash, FaSearch, FaEdit, FaTrash } from "react-icons/fa";
 const AddHodAndShowHodsPage = () => {
   const [hodData, setHodData] = useState({
     name: "",
+    email: "",
     department: "",
     password: "",
   });
@@ -22,7 +22,7 @@ const AddHodAndShowHodsPage = () => {
   useEffect(() => {
     const fetchHods = async () => {
       try {
-        const response = await axios.get(`${API_BASE_URL}/api/hods`);
+        const response = await API.get("/api/hods");
         setHods(response.data);
       } catch (error) {
         console.error("Error fetching HODs:", error);
@@ -44,15 +44,17 @@ const AddHodAndShowHodsPage = () => {
     e.preventDefault();
     try {
       if (editingHod) {
-        await axios.put(`${API_BASE_URL}/api/update-hod/${editingHod.id}`, hodData);
+        await API.put(`/api/update-hod/${editingHod.id}`, hodData);
       } else {
-        await axios.post(`${API_BASE_URL}/api/create-hod`, hodData);
+        await API.post("/api/create-hod", hodData);
       }
 
       alert(`HOD ${editingHod ? "Updated" : "Added"} Successfully`);
       setShowModal(false);
       setEditingHod(null);
-      setHodData({ name: "", department: "", password: "" });
+      setHodData({ name: "", email: "", department: "", password: "" });
+      const refreshed = await API.get("/api/hods");
+      setHods(refreshed.data);
     } catch (error) {
       alert("Error saving HOD");
     }
@@ -62,8 +64,9 @@ const AddHodAndShowHodsPage = () => {
     setEditingHod(hod);
     setHodData({
       name: hod.name,
+      email: hod.email || "",
       department: hod.department,
-      password: hod.password,
+      password: "",
     });
     setShowModal(true);
   };
@@ -71,7 +74,8 @@ const AddHodAndShowHodsPage = () => {
   const handleDeleteHod = async (hodId) => {
     if (window.confirm("Are you sure you want to delete this HOD?")) {
       try {
-        await axios.delete(`${API_BASE_URL}/api/delete-hod/${hodId}`);
+        await API.delete(`/api/delete-hod/${hodId}`);
+        setHods((prev) => prev.filter((h) => h.id !== hodId));
         alert("HOD Deleted Successfully");
       } catch (error) {
         alert("Error deleting HOD");
@@ -156,6 +160,17 @@ const AddHodAndShowHodsPage = () => {
               />
             </Form.Group>
             <Form.Group className="mb-3">
+              <Form.Label>Email</Form.Label>
+              <Form.Control
+                type="email"
+                name="email"
+                placeholder="Enter Email"
+                value={hodData.email}
+                onChange={handleChange}
+                required
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
               <Form.Label>Department</Form.Label>
               <Form.Control
                 type="text"
@@ -172,10 +187,10 @@ const AddHodAndShowHodsPage = () => {
                 <Form.Control
                   type={showPassword ? "text" : "password"}
                   name="password"
-                  placeholder="Enter Password"
+                  placeholder={editingHod ? "Leave blank to keep current password" : "Enter Password"}
                   value={hodData.password}
                   onChange={handleChange}
-                  required
+                  required={!editingHod}
                 />
                 <Button
                   variant="outline-secondary"

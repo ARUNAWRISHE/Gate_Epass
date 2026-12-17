@@ -55,7 +55,7 @@ export const updateRemarks = (id, remarks) =>
 
 export const forgotPassword = async (email, newPassword) => {
   try {
-    const response = await axios.post("/forgot-password", { email, new_password: newPassword });
+    const response = await API.post("/forgot-password", { email, newPassword });
     return response.data;
   } catch (error) {
     throw error.response?.data?.error || "Password reset failed";

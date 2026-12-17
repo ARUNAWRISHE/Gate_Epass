@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
-import { API_BASE_URL } from "../api";
+import API from "../api";
 import "./CreateaoRequestPopup.css";
 
 const CreateAORequestPopup = ({ isOpen, onClose, onSubmit, hodId }) => {
@@ -73,7 +72,7 @@ const CreateAORequestPopup = ({ isOpen, onClose, onSubmit, hodId }) => {
     });
   
     try {
-      const response = await axios.post(`${API_BASE_URL}/create-ao-request`, form, {
+      const response = await API.post("/create-ao-request", form, {
         headers: { "Content-Type": "multipart/form-data" },
       });
   
